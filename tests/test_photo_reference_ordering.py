@@ -31,7 +31,7 @@ def _astrbot_stubs() -> dict[str, types.ModuleType]:
         "astrbot.core",
         "astrbot.core.agent",
         "astrbot.core.agent.message",
-        "astrbot.core.astr_main_agent",
+        "astrbot.core.astr_agent_runtime.main_agent",
         "astrbot.core.db",
         "astrbot.core.db.po",
         "astrbot.core.message",

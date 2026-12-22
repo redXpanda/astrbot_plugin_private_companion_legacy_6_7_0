@@ -49,7 +49,7 @@ except ImportError:
 from astrbot.api.provider import ProviderRequest
 from astrbot.api.star import Context, Star, StarTools, register
 from astrbot.core import file_token_service
-from astrbot.core.astr_main_agent import MainAgentBuildConfig, build_main_agent
+from astrbot.core.astr_agent_runtime.main_agent import MainAgentBuildConfig, build_main_agent
 from astrbot.core.agent.message import AssistantMessageSegment, TextPart, UserMessageSegment
 from astrbot.core.db.po import Conversation
 from astrbot.core.platform.astrbot_message import AstrBotMessage, MessageMember
@@ -4297,7 +4297,7 @@ class NewsExplorationMixin:
         elif isinstance(baidu_key, str):
             settings["websearch_baidu_app_builder_key"] = baidu_key.strip()
         try:
-            from astrbot.core.tools import web_search_tools as ws
+            from astrbot.core.astr_agent_runtime.tools import web_search_tools as ws
             if provider == "tavily":
                 payload = {
                     "query": cleaned_query,

@@ -26,7 +26,7 @@ except ImportError:
 from astrbot.api.provider import ProviderRequest
 from astrbot.core.agent.message import AssistantMessageSegment, TextPart, UserMessageSegment
 from astrbot.core import file_token_service
-from astrbot.core.astr_main_agent import MainAgentBuildConfig, build_main_agent
+from astrbot.core.astr_agent_runtime.main_agent import MainAgentBuildConfig, build_main_agent
 from astrbot.core.utils.astrbot_path import get_astrbot_data_path
 
 from .conversation_injection_plan import (

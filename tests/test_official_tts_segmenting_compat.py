@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import unittest
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, Mock
 
 from astrbot.api.message_components import Plain, Record, Reply
 from astrbot.core.message.message_event_result import (
@@ -22,7 +22,7 @@ class _OfficialTtsHarness(TtsEnhancementMixin):
                     "trigger_probability": probability,
                 }
             },
-            get_using_tts_provider=lambda _umo: object(),
+            get_using_tts_provider_async=AsyncMock(return_value=object()),
         )
 
 
@@ -521,11 +521,7 @@ class OfficialTtsSegmentingCompatibilityTests(unittest.IsolatedAsyncioTestCase):
             def get_result() -> MessageEventResult:
                 return result
 
-        with patch(
-            "astrbot.core.star.session_llm_manager.SessionServiceManager.should_process_tts_request",
-            new=AsyncMock(return_value=True),
-        ):
-            await PrivateCompanionPlugin.apply_segmented_llm_reply_scope(plugin, Event())
+        await PrivateCompanionPlugin.apply_segmented_llm_reply_scope(plugin, Event())
 
         plugin._segment_llm_reply_chain.assert_not_called()
         self.assertTrue(result.is_llm_result())
@@ -535,15 +531,11 @@ class OfficialTtsSegmentingCompatibilityTests(unittest.IsolatedAsyncioTestCase):
         event = SimpleNamespace(unified_msg_origin="default:FriendMessage:10001")
         result = _llm_result(Plain("第一段。第二段。"))
 
-        with patch(
-            "astrbot.core.star.session_llm_manager.SessionServiceManager.should_process_tts_request",
-            new=AsyncMock(return_value=True),
-        ):
-            should_defer = await harness._should_defer_segmenting_to_astrbot_tts(
-                event,
-                result,
-                list(result.chain),
-            )
+        should_defer = await harness._should_defer_segmenting_to_astrbot_tts(
+            event,
+            result,
+            list(result.chain),
+        )
 
         self.assertTrue(should_defer)
         self.assertTrue(result.is_llm_result())
@@ -563,11 +555,7 @@ class OfficialTtsSegmentingCompatibilityTests(unittest.IsolatedAsyncioTestCase):
             def get_result() -> MessageEventResult:
                 return result
 
-        with patch(
-            "astrbot.core.star.session_llm_manager.SessionServiceManager.should_process_tts_request",
-            new=AsyncMock(return_value=True),
-        ):
-            await PrivateCompanionPlugin.attach_group_reply_quote(plugin, Event())
+        await PrivateCompanionPlugin.attach_group_reply_quote(plugin, Event())
 
         self.assertEqual(["Plain"], [type(component).__name__ for component in result.chain])
 
@@ -576,16 +564,13 @@ class OfficialTtsSegmentingCompatibilityTests(unittest.IsolatedAsyncioTestCase):
         event = SimpleNamespace(unified_msg_origin="default:FriendMessage:10001")
         result = _llm_result(Plain("保持文字。"))
 
-        with patch(
-            "astrbot.core.star.session_llm_manager.SessionServiceManager.should_process_tts_request",
-            new=AsyncMock(return_value=False),
-        ):
-            should_defer = await harness._should_defer_segmenting_to_astrbot_tts(
-                event,
-                result,
-                list(result.chain),
-            )
-
+        harness.context.get_config = Mock(return_value={"provider_tts_settings": {"enable": False}})
+        should_defer = await harness._should_defer_segmenting_to_astrbot_tts(
+            event,
+            result,
+            list(result.chain),
+        )
+        harness.context.get_config.assert_called_once_with(event.unified_msg_origin)
         self.assertFalse(should_defer)
 
     async def test_disabled_or_zero_probability_official_tts_does_not_take_over(self) -> None:
@@ -612,15 +597,11 @@ class OfficialTtsSegmentingCompatibilityTests(unittest.IsolatedAsyncioTestCase):
         for probability in (None, "", "invalid"):
             with self.subTest(probability=probability):
                 harness = _OfficialTtsHarness(probability=probability)
-                with patch(
-                    "astrbot.core.star.session_llm_manager.SessionServiceManager.should_process_tts_request",
-                    new=AsyncMock(return_value=True),
-                ):
-                    should_defer = await harness._should_defer_segmenting_to_astrbot_tts(
-                        event,
-                        result,
-                        list(result.chain),
-                    )
+                should_defer = await harness._should_defer_segmenting_to_astrbot_tts(
+                    event,
+                    result,
+                    list(result.chain),
+                )
                 self.assertTrue(should_defer)
 
     async def test_plugin_owned_or_media_result_never_reenters_official_tts(self) -> None:
@@ -676,7 +657,7 @@ class OfficialTtsSegmentingCompatibilityTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_missing_official_provider_keeps_plugin_segmenting(self) -> None:
         harness = _OfficialTtsHarness()
-        harness.context.get_using_tts_provider = lambda _umo: None
+        harness.context.get_using_tts_provider_async.return_value = None
         event = SimpleNamespace(unified_msg_origin="default:FriendMessage:10001")
         result = _llm_result(Plain("保持插件分段。"))
 

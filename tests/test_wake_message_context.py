@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, Mock, patch
 import pytest
 from astrbot.api.provider import ProviderRequest
 from astrbot.core.agent.message import TextPart
-from astrbot.core.astr_main_agent import _apply_prompt_prefix
+from astrbot.core.agent_input import apply_prompt_prefix
 from astrbot.core.pipeline.waking_check.stage import WakingCheckStage
 from astrbot.core.star.filter.command import CommandFilter
 from astrbot.core.star.filter.event_message_type import EventMessageType, EventMessageTypeFilter
@@ -92,10 +92,10 @@ async def test_framework_prompt_template_is_retained(plugin, prefix):
     plugin.context.get_config.return_value["provider_settings"] = {"prompt_prefix": prefix}
     event = await wake(plugin, "星缘呢")
     req = ProviderRequest(prompt=event.message_str)
-    _apply_prompt_prefix(req, plugin.context.get_config.return_value["provider_settings"])
+    apply_prompt_prefix(req, plugin.context.get_config.return_value["provider_settings"])
     await plugin.restore_addressed_user_request(event, req)
     expected = ProviderRequest(prompt="星缘呢")
-    _apply_prompt_prefix(expected, {"prompt_prefix": prefix})
+    apply_prompt_prefix(expected, {"prompt_prefix": prefix})
     assert req.prompt == expected.prompt
 
 

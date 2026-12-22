@@ -3476,32 +3476,11 @@ TTS 朗读文本：
             trigger_probability = 1.0
         if trigger_probability <= 0:
             return False
-        provider_getter = getattr(context, "get_using_tts_provider", None)
+        # AstrBot 4.30 resolves session overrides in get_config(umo).
         try:
-            provider = provider_getter(umo) if callable(provider_getter) else None
+            return await context.get_using_tts_provider_async(umo) is not None
         except Exception:
-            provider = None
-        if provider is None:
             return False
-
-        try:
-            from astrbot.core.star.session_llm_manager import SessionServiceManager
-
-            allowed = SessionServiceManager.should_process_tts_request(event)
-            if inspect.isawaitable(allowed):
-                allowed = await allowed
-            if not bool(allowed):
-                return False
-        except ImportError:
-            pass
-        except Exception as exc:
-            logger.debug(
-                "查询 AstrBot 官方 TTS 会话状态失败，保留插件分段: session=%s error=%s",
-                _single_line(umo, 120) or "unknown",
-                _single_line(exc, 120),
-            )
-            return False
-        return True
 
     async def finalize_outbound_tts_markup_guard(self, event: Any) -> None:
         """Last-resort guard so raw <tts> tags never reach the chat surface."""

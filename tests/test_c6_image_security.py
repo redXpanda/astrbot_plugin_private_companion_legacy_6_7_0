@@ -58,7 +58,7 @@ def _install_astrbot_stubs() -> None:
     agent_message.UserMessageSegment = getattr(
         agent_message, "UserMessageSegment", type("UserMessageSegment", (), {})
     )
-    astr_main_agent = ensure_module("astrbot.core.astr_main_agent")
+    astr_main_agent = ensure_module("astrbot.core.astr_agent_runtime.main_agent")
     astr_main_agent.MainAgentBuildConfig = getattr(
         astr_main_agent, "MainAgentBuildConfig", type("MainAgentBuildConfig", (), {})
     )

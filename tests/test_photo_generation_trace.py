@@ -19,7 +19,7 @@ def _astrbot_stubs() -> dict[str, types.ModuleType]:
     names = (
         "astrbot", "astrbot.api", "astrbot.api.event", "astrbot.api.message_components",
         "astrbot.api.provider", "astrbot.api.star", "astrbot.core", "astrbot.core.agent",
-        "astrbot.core.agent.message", "astrbot.core.astr_main_agent", "astrbot.core.db",
+        "astrbot.core.agent.message", "astrbot.core.astr_agent_runtime.main_agent", "astrbot.core.db",
         "astrbot.core.db.po", "astrbot.core.message", "astrbot.core.message.components",
         "astrbot.core.platform", "astrbot.core.platform.astrbot_message",
         "astrbot.core.platform.message_session", "astrbot.core.platform.message_type",

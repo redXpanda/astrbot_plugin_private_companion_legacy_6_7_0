@@ -454,7 +454,7 @@ class TtsToolSanitizerMixin:
 
     def _install_send_message_to_user_tool_sanitizer(self) -> None:
         try:
-            from astrbot.core.tools.message_tools import SendMessageToUserTool
+            from astrbot.core.astr_agent_runtime.tools.message_tools import SendMessageToUserTool
         except Exception as exc:
             logger.debug("send_message_to_user 工具清理包装未安装: %s", _single_line(exc, 120))
             return

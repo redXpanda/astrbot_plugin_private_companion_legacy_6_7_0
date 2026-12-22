@@ -53,8 +53,8 @@ _ASTRBOT_STUBS = {
         register=lambda *args, **kwargs: (lambda value: value),
     ),
     "astrbot.core": _stub_module("astrbot.core", file_token_service=_Dummy()),
-    "astrbot.core.astr_main_agent": _stub_module(
-        "astrbot.core.astr_main_agent",
+    "astrbot.core.astr_agent_runtime.main_agent": _stub_module(
+        "astrbot.core.astr_agent_runtime.main_agent",
         MainAgentBuildConfig=_Dummy,
         build_main_agent=lambda *args, **kwargs: None,
     ),

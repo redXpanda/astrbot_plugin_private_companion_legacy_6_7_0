@@ -59,7 +59,7 @@ except ImportError:
 from astrbot.api.provider import ProviderRequest
 from astrbot.api.star import Context, Star, StarTools, register
 from astrbot.core import file_token_service
-from astrbot.core.astr_main_agent import MainAgentBuildConfig, build_main_agent
+from astrbot.core.astr_agent_runtime.main_agent import MainAgentBuildConfig, build_main_agent
 from astrbot.core.agent.message import AssistantMessageSegment, UserMessageSegment
 from astrbot.core.db.po import Conversation
 from astrbot.core.platform.astrbot_message import AstrBotMessage, MessageMember
@@ -4634,7 +4634,7 @@ class ProactiveMessageMixin(FinalResponsePersistenceMixin):
     ) -> tuple[Any, list[_CapturedSendMessageCall]]:
         captured: list[_CapturedSendMessageCall] = []
         try:
-            from astrbot.core.tools.message_tools import SendMessageToUserTool
+            from astrbot.core.astr_agent_runtime.tools.message_tools import SendMessageToUserTool
             from astrbot.core.agent.runners.tool_loop_agent_runner import _ToolExecutionInterrupted
         except Exception:
             result = await runner_factory()
