@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import unittest
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from astrbot.api.message_components import Plain
 from astrbot.core.provider.entities import LLMResponse
@@ -32,6 +32,7 @@ class _ToolHarness(TtsToolSanitizerMixin, TtsEnhancementMixin):
 
 class _ResponseHarness(TtsToolSanitizerMixin):
     enabled = True
+    _record_passive_no_reply = Mock()
     normalize_tts_enhancement_response = PrivateCompanionPlugin.normalize_tts_enhancement_response
     _photo_tool_followup_is_redundant = LlmToolActionsMixin._photo_tool_followup_is_redundant
     _photo_tool_followup_chain_has_visible_content = staticmethod(

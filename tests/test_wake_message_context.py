@@ -7,7 +7,7 @@ import sys
 import types
 from copy import deepcopy
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import Mock, patch
 
 import pytest
 from astrbot.api.provider import ProviderRequest
@@ -43,12 +43,14 @@ async def wake(plugin, text, *, private=True):
         _handler(other, "sub_list", [CommandFilter("bili_sub_list", alias={"订阅列表"})]),
     ]
     stage = WakingCheckStage()
-    await stage.initialize(SimpleNamespace(astrbot_config=plugin.context.get_config.return_value))
+    await stage.initialize(SimpleNamespace(
+        astrbot_config=plugin.context.get_config.return_value,
+        astrbot_config_id="default",
+        db_helper=None,
+        plugin_manager=plugin,
+    ))
     registry = SimpleNamespace(get_handlers_by_event_type=Mock(return_value=handlers))
-    with patch("astrbot.core.pipeline.waking_check.stage.star_handlers_registry", registry), patch(
-        "astrbot.core.pipeline.waking_check.stage.SessionPluginManager.filter_handlers_by_session",
-        new=AsyncMock(side_effect=lambda event, matched: matched),
-    ):
+    with patch("astrbot.core.pipeline.waking_check.stage.star_handlers_registry", registry):
         await stage.process(event)
     assert not event.is_stopped()
     assert not event.sent

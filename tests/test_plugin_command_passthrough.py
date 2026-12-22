@@ -100,19 +100,21 @@ class PluginCommandPassthroughTests(unittest.IsolatedAsyncioTestCase):
 
     async def _wake(self, event, handlers=None, *, excluded=(), prefixes=None) -> None:
         stage = WakingCheckStage()
-        await stage.initialize(SimpleNamespace(astrbot_config={
+        config = {
             "platform_settings": {}, "admins_id": [],
             "wake_prefix": prefixes or ["/"], "plugin_set": ["*"],
-        }))
-        registry = SimpleNamespace(get_handlers_by_event_type=Mock(
-            return_value=handlers if handlers is not None else [self.listener, self.command],
+        }
+        await stage.initialize(SimpleNamespace(
+            astrbot_config=config,
+            astrbot_config_id="default",
+            db_helper=None,
+            plugin_manager=SimpleNamespace(context=SimpleNamespace(get_config=Mock(return_value=config))),
         ))
-        with patch("astrbot.core.pipeline.waking_check.stage.star_handlers_registry", registry), patch(
-            "astrbot.core.pipeline.waking_check.stage.SessionPluginManager.filter_handlers_by_session",
-            new=AsyncMock(side_effect=lambda event, matched: [
-                handler for handler in matched if handler.handler_full_name not in excluded
-            ]),
-        ):
+        candidates = handlers if handlers is not None else [self.listener, self.command]
+        registry = SimpleNamespace(get_handlers_by_event_type=Mock(
+            return_value=[handler for handler in candidates if handler.handler_full_name not in excluded],
+        ))
+        with patch("astrbot.core.pipeline.waking_check.stage.star_handlers_registry", registry):
             await stage.process(event)
         self.assertFalse(event.is_stopped())
         self.assertEqual([], event.sent)
@@ -228,8 +230,8 @@ class PluginCommandPassthroughTests(unittest.IsolatedAsyncioTestCase):
                 with patch("astrbot_plugin_private_companion.main.mark_hdsi_route"), patch(
                     "astrbot_plugin_private_companion.main.record_hdsi_inbound_event", new=AsyncMock(),
                 ), patch("astrbot.core.pipeline.process_stage.method.star_request.star_map", {
-                    companion.handler_module_path: SimpleNamespace(name="companion"),
-                    command.handler_module_path: SimpleNamespace(name="other"),
+                    companion.handler_module_path: SimpleNamespace(name="companion", display_name=None, plugin_id="test/companion"),
+                    command.handler_module_path: SimpleNamespace(name="other", display_name=None, plugin_id="test/other"),
                 }):
                     async for _ in StarRequestSubStage().process(event):
                         if event.get_result() is not None:
