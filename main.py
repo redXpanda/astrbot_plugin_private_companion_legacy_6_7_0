@@ -10680,6 +10680,13 @@ class PrivateCompanionPlugin(
             return
         self._restore_response_review_meta_leak_before_send(event, chain)
 
+    @filter.on_llm_response()
+    @_multi_persona_event_context
+    async def compact_atrelay_tool_final_response_hook(
+        self, event: AstrMessageEvent, resp: LLMResponse, *args: Any, **kwargs: Any,
+    ) -> None:
+        await AtRelayMixin.compact_atrelay_tool_final_response(self, event, resp, *args, **kwargs)
+
     @filter.on_decorating_result()
     @_multi_persona_event_context
     async def rewrite_atrelay_delivery_receipt_before_send(self, event: AstrMessageEvent, *args, **kwargs):

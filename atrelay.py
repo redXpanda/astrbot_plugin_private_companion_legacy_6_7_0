@@ -32,7 +32,7 @@ from urllib.parse import parse_qsl, quote, urlencode, urlparse, urlunparse
 from xml.etree import ElementTree as ET
 
 from astrbot.api import AstrBotConfig
-from astrbot.api.event import AstrMessageEvent, MessageChain, filter
+from astrbot.api.event import AstrMessageEvent, MessageChain
 try:
     from astrbot.api.message_components import At, Image, Plain, Record, Reply
 except ImportError:
@@ -737,7 +737,6 @@ class AtRelayMixin:
                     final_reply = rewritten
         return final_reply
 
-    @filter.on_llm_response()
     async def compact_atrelay_tool_final_response(self, event: AstrMessageEvent, resp: LLMResponse, *args, **kwargs):
         """仅把转述工具的完整投递回执改成自然短句，保留正常回复。"""
         if self is None or not self.enabled or resp is None:

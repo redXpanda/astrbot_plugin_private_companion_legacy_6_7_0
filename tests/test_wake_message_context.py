@@ -181,6 +181,14 @@ async def test_only_enabled_in_scope_real_wake_changes_are_restored(plugin, bloc
     assert not hasattr(event, WAKE_MESSAGE_CONTEXT_ATTR)
 
 
+def test_relay_response_hook_is_registered_only_on_the_plugin_entrypoint():
+    hooks = [
+        handler.handler_module_path for handler in star_handlers_registry
+        if handler.handler_name.startswith("compact_atrelay_tool_final_response")
+    ]
+    assert hooks == [PrivateCompanionPlugin.__module__]
+
+
 def test_request_hook_runs_before_memory_and_state_enrichment():
     hooks = star_handlers_registry.get_handlers_by_event_type(EventType.OnLLMRequestEvent)
     by_name = {hook.handler_name: hook for hook in hooks}
